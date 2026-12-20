@@ -1,0 +1,25 @@
+/* Student-specific bits only (everything generic lives in styles.scss): back link and stat strip. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--space-2);
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.back:hover {
+  text-decoration: underline;
+}
+.back:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-violet);
+}
+.stack {
+  display: grid;
+  gap: var(--space-6);
+}
+.cta {
+  justify-self: start;
+}

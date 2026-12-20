@@ -1,0 +1,15 @@
+/* Dashboard spacing between sections. */
+.dash,
+.welcome,
+.quick {
+  margin-bottom: var(--space-6);
+}
+.cta {
+  justify-self: start;
+}
+h2 {
+  margin: var(--space-4) 0 var(--space-3);
+}
+.welcome h2 {
+  margin: 0;
+}

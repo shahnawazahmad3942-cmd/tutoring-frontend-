@@ -1,0 +1,11 @@
+/* Slot finder form layout. */
+.finder {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+  margin-bottom: var(--space-6);
+}
+.panel-wrap {
+  margin-bottom: var(--space-6);
+}

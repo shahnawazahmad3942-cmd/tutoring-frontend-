@@ -1,0 +1,53 @@
+<main class="page">
+  <a class="back" routerLink="/student/packages">← All packages</a>
+  @if (loading()) {
+    <app-loading-state label="Loading package" />
+  } @else if (notFound()) {
+    <div class="state" role="alert">
+      <h2 class="state__title">Package not found</h2>
+      <p class="state__text">It may have been removed, or the link is wrong.</p>
+      <a class="btn btn--ghost" routerLink="/student/packages">Browse packages</a>
+    </div>
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load package" [message]="msg" (retry)="load()" />
+  } @else if (pkg(); as p) {
+    <div class="stack">
+      <app-page-header [title]="p.name" subtitle="Credit package" />
+      <section class="panel" aria-label="Package details">
+        <p>{{ p.description || 'No description has been added for this package.' }}</p>
+        <dl class="detail">
+          <div class="detail__item">
+            <dt>Credits</dt>
+            <dd class="big">{{ p.credits }} credits</dd>
+          </div>
+          <div class="detail__item">
+            <dt>Price</dt>
+            <dd>{{ p.price | currency: 'INR' }}</dd>
+          </div>
+          <div class="detail__item">
+            <dt>Status</dt>
+            <dd>
+              <span
+                class="badge"
+                [class.badge--success]="p.active"
+                [class.badge--neutral]="!p.active"
+              >
+                {{ p.active ? 'Available' : 'Unavailable' }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="btn btn--primary" [disabled]="!backendReady()">
+            Buy for {{ p.price | currency: 'INR' }}
+          </button>
+        </div>
+        <app-pending-backend
+          title="Checkout is not available yet"
+          message="Buying credits will be enabled once Razorpay checkout is connected. Credits are only added by the server after payment is confirmed."
+          endpoint="POST /api/payments/order (exists on the backend; checkout is not wired into the frontend yet)"
+        />
+      </section>
+    </div>
+  }
+</main>

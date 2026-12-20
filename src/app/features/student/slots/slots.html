@@ -1,0 +1,108 @@
+<main class="page">
+  <app-page-header
+    title="Find a slot"
+    subtitle="Choose a subject and date range to see open sessions."
+  />
+
+  @if (subjectsError(); as msg) {
+    <app-error-state title="Could not load subjects" [message]="msg" (retry)="loadSubjects()" />
+  } @else {
+    <form class="finder" [formGroup]="form" (ngSubmit)="search()" novalidate>
+      <div class="field">
+        <label for="subject">Subject</label>
+        <select
+          id="subject"
+          [value]="form.controls.subjectId.value ?? ''"
+          (change)="onSubjectChange($event)"
+        >
+          <option value="">Select a subject</option>
+          @for (s of subjects(); track s.id) {
+            <option [value]="s.id" [selected]="s.id === form.controls.subjectId.value">
+              {{ s.name }}
+            </option>
+          }
+        </select>
+        @if (form.controls.subjectId.touched && form.controls.subjectId.invalid) {
+          <span class="field__error">Please choose a subject.</span>
+        }
+      </div>
+      <div class="field">
+        <label for="from">From</label>
+        <input id="from" type="date" formControlName="from" />
+      </div>
+      <div class="field">
+        <label for="to">To</label>
+        <input id="to" type="date" formControlName="to" />
+      </div>
+      <button type="submit" class="btn btn--primary" [disabled]="searching()">Search slots</button>
+    </form>
+    @if (rangeError(); as msg) {
+      <p class="form-error" role="alert">{{ msg }}</p>
+    }
+  }
+
+  @if (confirmation(); as c) {
+    <div class="success" role="status">
+      <strong>Booked!</strong> {{ c.subjectName }} on
+      {{ c.startTime | date: 'EEE, d MMM, h:mm a' }} ({{
+        c.type === 'DEMO' ? 'demo, no credit used' : 'actual, 1 credit'
+      }}).
+      <a class="link" routerLink="/student/bookings">View my bookings</a>
+    </div>
+  }
+  @if (bookError(); as msg) {
+    <p class="form-error" role="alert">
+      {{ msg }}
+      @if (msg.includes('credits')) {
+        <a class="link" routerLink="/student/credits">Check credits</a>
+      }
+    </p>
+  }
+
+  @if (selected(); as slot) {
+    <div class="panel-wrap">
+      <app-booking-panel
+        [slot]="slot"
+        (booked)="onBooked($event)"
+        (failed)="onFailed($event)"
+        (dismissed)="cancelChoice()"
+      />
+    </div>
+  }
+
+  @if (searching()) {
+    <app-loading-state label="Searching slots" />
+  } @else if (searchError(); as msg) {
+    <app-error-state title="Could not load slots" [message]="msg" (retry)="search()" />
+  } @else if (results() === null) {
+    <app-empty-state
+      icon="🔎"
+      title="Pick a subject and date range"
+      message="Then search to see available slots."
+    />
+  } @else if (results()!.length === 0) {
+    <app-empty-state
+      icon="📭"
+      title="No open slots"
+      message="Try a different subject or a wider date range."
+    />
+  } @else {
+    <ul class="rows">
+      @for (s of results(); track s.id) {
+        <li class="row">
+          <div class="row__main">
+            <span class="row__title">{{ s.subjectName }}</span>
+            <span class="muted"
+              >{{ s.startTime | date: 'EEE, d MMM y, h:mm a' }} –
+              {{ s.endTime | date: 'h:mm a' }}</span
+            >
+          </div>
+          <div class="row__actions">
+            <a class="btn btn--ghost" [routerLink]="['/student/slots', s.id]">Details</a>
+            <button type="button" class="btn btn--primary" (click)="choose(s)">Book</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</main>

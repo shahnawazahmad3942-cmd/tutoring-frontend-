@@ -1,0 +1,56 @@
+/* Calm informational panel (info colour, not an error) for features whose backend endpoint is missing. */
+:host {
+  display: block;
+}
+.pending {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--info);
+  border-radius: var(--radius-md);
+}
+.pending__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--info);
+  color: var(--info);
+  font-weight: 700;
+  font-style: italic;
+}
+.pending__body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.pending__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.pending__text {
+  color: var(--text-secondary);
+}
+.pending__endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.85rem;
+}
+.pending__label {
+  color: var(--text-muted);
+}
+.pending code {
+  padding: 2px var(--space-2);
+  background: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}

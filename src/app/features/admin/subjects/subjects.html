@@ -1,0 +1,125 @@
+<main class="page">
+  <app-page-header title="Subjects" subtitle="Manage the subjects students can book.">
+    <button type="button" class="btn btn--primary" (click)="openCreate()">New subject</button>
+  </app-page-header>
+
+  @if (formOpen()) {
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ editingId() === null ? 'New subject' : 'Edit subject' }}</h2>
+      <div class="field">
+        <label for="name">Name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field__error">
+            {{
+              form.controls.name.errors?.['maxlength']
+                ? 'Name must be 255 characters or fewer.'
+                : 'Name is required.'
+            }}
+          </span>
+        }
+      </div>
+      <div class="field">
+        <label for="description">Description (optional)</label>
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          [attr.aria-invalid]="form.controls.description.invalid"
+        ></textarea>
+        @if (form.controls.description.invalid) {
+          <span class="field__error">Description must be 1000 characters or fewer.</span>
+        }
+      </div>
+      @if (formError(); as msg) {
+        <p class="form-error" role="alert">{{ msg }}</p>
+      }
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save subject' }}
+        </button>
+        <button type="button" class="btn btn--ghost" [disabled]="saving()" (click)="closeForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (actionError(); as msg) {
+    <p class="form-error" role="alert">{{ msg }}</p>
+  }
+
+  @if (loadError(); as msg) {
+    <app-error-state title="Could not load subjects" [message]="msg" (retry)="load()" />
+  } @else if (subjects() === null) {
+    <app-loading-state label="Loading subjects" />
+  } @else if (subjects()!.length === 0) {
+    <app-empty-state
+      icon="📚"
+      title="No subjects yet"
+      message="Create the first subject to start scheduling slots."
+      actionLabel="New subject"
+      (action)="openCreate()"
+    />
+  } @else {
+    <ul class="rows">
+      @for (s of subjects(); track s.id) {
+        <li class="row" [class.row--off]="!s.active">
+          <div class="row__main">
+            <span class="row__title">
+              {{ s.name }}
+              <span
+                class="badge"
+                [class.badge--success]="s.active"
+                [class.badge--neutral]="!s.active"
+              >
+                {{ s.active ? 'Active' : 'Inactive' }}
+              </span>
+            </span>
+            @if (s.description) {
+              <span class="muted">{{ s.description }}</span>
+            }
+          </div>
+          <div class="row__actions">
+            @if (confirmingId() === s.id) {
+              <span class="confirm" role="alert">
+                Deactivate {{ s.name }}?
+                <button type="button" class="btn btn--danger" (click)="deactivate(s.id)">
+                  Yes, deactivate
+                </button>
+                <button type="button" class="btn btn--ghost" (click)="cancelDeactivate()">
+                  Keep
+                </button>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--ghost"
+                [attr.aria-label]="'Edit ' + s.name"
+                (click)="openEdit(s)"
+              >
+                Edit
+              </button>
+              @if (s.active) {
+                <button
+                  type="button"
+                  class="btn btn--danger"
+                  [attr.aria-label]="'Deactivate ' + s.name"
+                  (click)="askDeactivate(s.id)"
+                >
+                  Deactivate
+                </button>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+</main>

@@ -1,0 +1,178 @@
+<main class="page">
+  <app-page-header title="Slots" subtitle="Schedule and manage open sessions.">
+    <button type="button" class="btn btn--primary" (click)="openCreate()">New slot</button>
+  </app-page-header>
+
+  @if (subjectsError(); as msg) {
+    <app-error-state title="Could not load subjects" [message]="msg" (retry)="loadSubjects()" />
+  } @else {
+    @if (formOpen()) {
+      <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h2>{{ editingId() === null ? 'New slot' : 'Edit slot' }}</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="slotSubject">Subject</label>
+            <select
+              id="slotSubject"
+              formControlName="subjectId"
+              [attr.aria-invalid]="
+                form.controls.subjectId.touched && form.controls.subjectId.invalid
+              "
+            >
+              <option [ngValue]="null">Select a subject</option>
+              @for (s of activeSubjects(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+            @if (form.controls.subjectId.touched && form.controls.subjectId.invalid) {
+              <span class="field__error">Please choose a subject.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="startTime">Start</label>
+            <input
+              id="startTime"
+              type="datetime-local"
+              formControlName="startTime"
+              [attr.aria-invalid]="
+                form.controls.startTime.touched && form.controls.startTime.invalid
+              "
+            />
+            @if (form.controls.startTime.touched && form.controls.startTime.invalid) {
+              <span class="field__error">
+                {{
+                  form.controls.startTime.errors?.['past']
+                    ? 'Start time must be in the future.'
+                    : 'Start time is required.'
+                }}
+              </span>
+            }
+          </div>
+          <div class="field">
+            <label for="endTime">End</label>
+            <input
+              id="endTime"
+              type="datetime-local"
+              formControlName="endTime"
+              [attr.aria-invalid]="
+                (form.controls.endTime.touched && form.controls.endTime.invalid) ||
+                (form.touched && form.hasError('range'))
+              "
+            />
+            @if (form.controls.endTime.touched && form.controls.endTime.invalid) {
+              <span class="field__error">End time is required.</span>
+            } @else if (form.touched && form.hasError('range')) {
+              <span class="field__error">End time must be after the start time.</span>
+            }
+          </div>
+        </div>
+        @if (formError(); as msg) {
+          <p class="form-error" role="alert">{{ msg }}</p>
+        }
+        <div class="actions">
+          <button type="submit" class="btn btn--primary" [disabled]="saving()">
+            {{ saving() ? 'Saving…' : 'Save slot' }}
+          </button>
+          <button type="button" class="btn btn--ghost" [disabled]="saving()" (click)="closeForm()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+
+    <form class="grid grid--filters" [formGroup]="filter" (ngSubmit)="search()" novalidate>
+      <div class="field">
+        <label for="fSubject">Subject</label>
+        <select id="fSubject" formControlName="subjectId">
+          <option [ngValue]="null">Select a subject</option>
+          @for (s of subjects(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}{{ s.active ? '' : ' (inactive)' }}</option>
+          }
+        </select>
+        @if (filter.controls.subjectId.touched && filter.controls.subjectId.invalid) {
+          <span class="field__error">Please choose a subject.</span>
+        }
+      </div>
+      <div class="field">
+        <label for="from">From</label>
+        <input id="from" type="date" formControlName="from" />
+      </div>
+      <div class="field">
+        <label for="to">To</label>
+        <input id="to" type="date" formControlName="to" />
+      </div>
+      <button type="submit" class="btn btn--primary" [disabled]="searching()">Show slots</button>
+    </form>
+    @if (rangeError(); as msg) {
+      <p class="form-error" role="alert">{{ msg }}</p>
+    }
+  }
+
+  @if (actionError(); as msg) {
+    <p class="form-error" role="alert">{{ msg }}</p>
+  }
+
+  @if (searching()) {
+    <app-loading-state label="Loading slots" />
+  } @else if (searchError(); as msg) {
+    <app-error-state title="Could not load slots" [message]="msg" (retry)="search()" />
+  } @else if (results() === null) {
+    <app-empty-state
+      icon="🔎"
+      title="Pick a subject and date range"
+      message="Then show slots to see the open sessions you can edit or cancel."
+    />
+  } @else if (results()!.length === 0) {
+    <app-empty-state
+      icon="📭"
+      title="No open slots"
+      message="Nothing is open for this subject and range. Create a slot or widen the range."
+    />
+  } @else {
+    <p class="muted">Showing open (available) slots only; booked slots are not listed.</p>
+    <ul class="rows">
+      @for (s of results(); track s.id) {
+        <li class="row">
+          <div class="row__main">
+            <span class="row__title">
+              {{ s.subjectName }}
+              <span class="badge badge--success">{{ s.status }}</span>
+            </span>
+            <span class="muted">
+              {{ s.startTime | date: 'EEE, d MMM y, h:mm a' }} – {{ s.endTime | date: 'h:mm a' }}
+            </span>
+          </div>
+          <div class="row__actions">
+            @if (confirmingId() === s.id) {
+              <span class="confirm" role="alert">
+                Cancel this slot?
+                <button type="button" class="btn btn--danger" (click)="cancelSlot(s.id)">
+                  Yes, cancel slot
+                </button>
+                <button type="button" class="btn btn--ghost" (click)="keep()">Keep</button>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--ghost"
+                [attr.aria-label]="'Edit slot at ' + s.startTime"
+                (click)="openEdit(s)"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="btn btn--danger"
+                [attr.aria-label]="'Cancel slot at ' + s.startTime"
+                (click)="askCancel(s.id)"
+              >
+                Cancel slot
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+</main>

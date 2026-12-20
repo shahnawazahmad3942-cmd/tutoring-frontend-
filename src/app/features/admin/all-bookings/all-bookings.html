@@ -1,0 +1,71 @@
+<main class="page">
+  <app-page-header title="All bookings" subtitle="Every student's bookings, with filters.">
+    <a class="btn btn--ghost" routerLink="/admin/bookings">Complete a booking by ID</a>
+  </app-page-header>
+
+  <form class="grid grid--filters" [formGroup]="filters" aria-label="Booking filters" novalidate>
+    <div class="field">
+      <label for="f-status">Status</label>
+      <select id="f-status" formControlName="status">
+        <option value="">All statuses</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-subject">Subject</label>
+      <select id="f-subject" formControlName="subjectId">
+        <option value="">All subjects</option>
+        @for (s of subjects(); track s.id) {
+          <option [value]="s.id">{{ s.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-from">Slot from</label>
+      <input id="f-from" type="date" formControlName="from" />
+    </div>
+    <div class="field">
+      <label for="f-to">Slot to</label>
+      <input id="f-to" type="date" formControlName="to" />
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn--primary" [disabled]="!backendReady()">Apply</button>
+      <button type="button" class="btn btn--ghost" (click)="reset()">Reset</button>
+    </div>
+  </form>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Bookings table, scrollable">
+    <table class="table">
+      <caption class="visually-hidden">
+        All bookings
+      </caption>
+      <thead>
+        <tr>
+          @for (c of columns; track c) {
+            <th scope="col">{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td [attr.colspan]="columns.length">
+            <app-pending-backend
+              title="Bookings list is not available yet"
+              message="The server only returns the signed-in user's own bookings, so every student's bookings cannot be listed."
+              endpoint="GET /api/admin/bookings?status=&subjectId=&from=&to=&page=&size= (proposed; not in any controller)"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">
+    Status colours: <span class="badge badge--info">CONFIRMED</span>
+    <span class="badge badge--success">COMPLETED</span>
+    <span class="badge badge--neutral">CANCELLED</span>
+    <span class="badge badge--danger">NO_SHOW</span>
+  </p>
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+</main>

@@ -1,0 +1,48 @@
+<main class="page">
+  <app-page-header
+    title="Credits"
+    subtitle="Your credit statement. Entries are never edited; the balance is calculated from them."
+  >
+    <a class="btn btn--ghost" routerLink="/student/packages">View packages</a>
+  </app-page-header>
+  @if (loading()) {
+    <app-loading-state label="Loading credits" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load credits" [message]="msg" (retry)="load()" />
+  } @else {
+    <section class="card" aria-label="Current balance">
+      <span class="muted">Current balance</span>
+      <p class="big" data-testid="balance">{{ balance() }} credits</p>
+    </section>
+    <section aria-label="Credit expiry">
+      <h2>Expiry</h2>
+      <app-pending-backend
+        title="Credit expiry is not tracked yet"
+        message="The server only reports your balance, not when credits expire. An expiry date and warning will appear here once it does. Expired credits will show in your history as Expired."
+        endpoint="GET /api/credits/expiry (proposed; not in any controller)"
+      />
+    </section>
+    <h2>History</h2>
+    @if (entries().length === 0) {
+      <app-empty-state
+        icon="🧾"
+        title="No credit activity yet"
+        message="Entries appear here when credits are added or spent."
+      />
+    } @else {
+      <ul class="rows">
+        @for (e of entries(); track e.id) {
+          <li class="row">
+            <div class="row__main">
+              <span class="row__title">{{ label(e.entryType) }}</span>
+              <span class="muted">{{ e.createdAt | date: 'd MMM y, h:mm a' }}</span>
+            </div>
+            <strong [class]="e.delta >= 0 ? 'in' : 'out'"
+              >{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</strong
+            >
+          </li>
+        }
+      </ul>
+    }
+  }
+</main>

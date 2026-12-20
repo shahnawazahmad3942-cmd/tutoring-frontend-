@@ -1,0 +1,70 @@
+<main class="page">
+  <app-page-header title="Dashboard" subtitle="Your sessions and credits at a glance." />
+  @if (loading()) {
+    <app-loading-state label="Loading your dashboard" [lines]="4" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load your dashboard" [message]="msg" (retry)="load()" />
+  } @else {
+    @if (isNew()) {
+      <section class="panel welcome" aria-label="Welcome">
+        <h2>Welcome! Let's book your first session.</h2>
+        <p class="muted">
+          Browse subjects, pick an open slot and try a free demo session. No credit needed.
+        </p>
+        <a class="btn btn--primary cta" routerLink="/student/subjects">Browse subjects</a>
+      </section>
+    }
+
+    <div class="cards dash">
+      <section class="card" aria-label="Credit balance">
+        <span class="muted">Credit balance</span>
+        <p class="big" data-testid="balance">{{ balance() }} credits</p>
+        <a class="link" routerLink="/student/credits">View credits</a>
+      </section>
+
+      <section class="card" aria-label="Next session">
+        <span class="muted">Next session</span>
+        @if (next(); as n) {
+          <p class="row__title" data-testid="next">{{ n.subjectName }}</p>
+          <p class="muted">
+            {{ n.startTime | date: 'EEE, d MMM y, h:mm a' }} – {{ n.endTime | date: 'h:mm a' }}
+          </p>
+          <a class="link" routerLink="/student/bookings">My bookings</a>
+        } @else {
+          <p class="muted" data-testid="no-next">Nothing booked coming up.</p>
+          <a class="link" routerLink="/student/slots">Find a slot</a>
+        }
+      </section>
+    </div>
+
+    <h2>Quick actions</h2>
+    <div class="actions quick">
+      <a class="btn btn--primary" routerLink="/student/slots">Find a slot</a>
+      <a class="btn btn--ghost" routerLink="/student/bookings">My bookings</a>
+      <a class="btn btn--ghost" routerLink="/student/credits">Credits</a>
+      <a class="btn btn--ghost" routerLink="/student/subjects">Subjects</a>
+    </div>
+
+    <h2>Recent credit activity</h2>
+    @if (recent().length === 0) {
+      <p class="note">
+        No credit activity yet. Entries appear here when credits are added or spent.
+      </p>
+    } @else {
+      <ul class="rows">
+        @for (e of recent(); track e.id) {
+          <li class="row">
+            <div class="row__main">
+              <span class="row__title">{{ label(e.entryType) }}</span>
+              <span class="muted">{{ e.createdAt | date: 'd MMM y, h:mm a' }}</span>
+            </div>
+            <strong [class]="e.delta >= 0 ? 'in' : 'out'"
+              >{{ e.delta > 0 ? '+' : '' }}{{ e.delta }}</strong
+            >
+          </li>
+        }
+      </ul>
+      <a class="link" routerLink="/student/credits">See full history</a>
+    }
+  }
+</main>

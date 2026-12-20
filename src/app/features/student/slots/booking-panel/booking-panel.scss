@@ -1,0 +1,32 @@
+/* Radio cards for the booking type choice. */
+.types {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.types legend {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+.type {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3);
+  min-height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.type:hover {
+  background: var(--bg-hover);
+}
+.type:focus-within {
+  box-shadow: var(--glow-violet);
+}
+.type--on {
+  border-color: var(--purple);
+}

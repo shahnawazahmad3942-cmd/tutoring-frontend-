@@ -1,0 +1,39 @@
+<section class="panel" aria-label="Confirm booking">
+  <h2>Book {{ slot().subjectName }}</h2>
+  <p class="muted">
+    {{ slot().startTime | date: 'EEE, d MMM y, h:mm a' }} – {{ slot().endTime | date: 'h:mm a' }}
+  </p>
+  <fieldset class="types">
+    <legend>Booking type</legend>
+    <label class="type" [class.type--on]="type() === 'DEMO'">
+      <input
+        type="radio"
+        name="type"
+        value="DEMO"
+        [checked]="type() === 'DEMO'"
+        (change)="setType('DEMO')"
+      />
+      <span><strong>Demo</strong><br />Free: uses no credit. Limited to one per student.</span>
+    </label>
+    <label class="type" [class.type--on]="type() === 'ACTUAL'">
+      <input
+        type="radio"
+        name="type"
+        value="ACTUAL"
+        [checked]="type() === 'ACTUAL'"
+        (change)="setType('ACTUAL')"
+      />
+      <span><strong>Actual</strong><br />Spends 1 credit from your balance.</span>
+    </label>
+  </fieldset>
+  <div class="actions">
+    <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="confirm()">
+      {{ type() === 'DEMO' ? 'Confirm demo booking' : 'Confirm and spend 1 credit' }}
+    </button>
+    @if (dismissible()) {
+      <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="dismissed.emit()">
+        Cancel
+      </button>
+    }
+  </div>
+</section>

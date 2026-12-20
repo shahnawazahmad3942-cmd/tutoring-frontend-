@@ -1,0 +1,185 @@
+/*
+ * App header. Mobile: brand, credits and a toggle stay in the bar; links and the profile menu live in a
+ * collapsible panel. Desktop (>=900px): the panel uses display: contents so everything sits in one row.
+ */
+.app-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+.app-header__credits {
+  margin-left: auto;
+  color: var(--text-secondary);
+}
+.app-header__credits strong {
+  color: var(--success);
+}
+.app-header__toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 200ms ease;
+}
+.app-header__credits + .app-header__toggle {
+  margin-left: 0;
+}
+.app-header__toggle:hover {
+  background: var(--bg-hover);
+}
+.app-header__toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-violet);
+}
+.app-header__bars,
+.app-header__bars::before,
+.app-header__bars::after {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--text-primary);
+  content: '';
+}
+.app-header__bars {
+  position: relative;
+}
+.app-header__bars::before {
+  position: absolute;
+  top: -6px;
+}
+.app-header__bars::after {
+  position: absolute;
+  top: 6px;
+}
+.app-header__panel {
+  display: none;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.app-header__panel.is-open {
+  display: flex;
+}
+.app-header__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.app-header__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+.app-header__link:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+.app-header__link:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-violet);
+}
+.app-header__link.is-active {
+  background: var(--grad-primary);
+  color: var(--text-primary);
+}
+.app-header__menu {
+  position: relative;
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.app-header__menu-btn {
+  width: 100%;
+}
+.app-header__name {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-header__dropdown {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app-header__dropdown.is-open {
+  display: block;
+}
+.app-header__dropdown .app-header__link {
+  width: 100%;
+}
+.app-header__logout {
+  color: var(--danger);
+}
+
+@media (min-width: 900px) {
+  .app-header__toggle {
+    display: none;
+  }
+  .app-header__panel,
+  .app-header__panel.is-open {
+    display: contents;
+  }
+  .app-header__nav {
+    flex: 1 1 auto;
+    flex-direction: row;
+    order: 1;
+  }
+  .app-header__credits {
+    order: 2;
+    margin-left: 0;
+  }
+  .app-header__menu {
+    order: 3;
+    border-top: 0;
+    padding-top: 0;
+  }
+  .app-header__menu-btn {
+    width: auto;
+  }
+  .app-header__dropdown {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: 10;
+    min-width: 200px;
+    padding: var(--space-1);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+  }
+}

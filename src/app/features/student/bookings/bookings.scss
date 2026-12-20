@@ -1,0 +1,6 @@
+/* Cancel confirmation sits on its own full-width line inside a row. */
+.row__full {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--space-3);
+}

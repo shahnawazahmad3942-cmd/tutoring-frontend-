@@ -1,0 +1,65 @@
+<main class="page">
+  <app-page-header title="My bookings" subtitle="Upcoming sessions first.">
+    <a class="btn btn--ghost" routerLink="/student/slots">Book a slot</a>
+  </app-page-header>
+  @if (loading()) {
+    <app-loading-state label="Loading bookings" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load bookings" [message]="msg" (retry)="load()" />
+  } @else if (items().length === 0) {
+    <app-empty-state
+      icon="📅"
+      title="No bookings yet"
+      message="Find a slot and book your first session."
+    />
+  } @else {
+    <ul class="rows">
+      @for (b of items(); track b.id) {
+        <li class="row">
+          <div class="row__main">
+            <span class="row__title">{{ b.subjectName }}</span>
+            <span class="muted">
+              {{ b.startTime | date: 'EEE, d MMM y, h:mm a' }} – {{ b.endTime | date: 'h:mm a' }}
+            </span>
+          </div>
+          <div class="row__actions">
+            <span class="badge badge--neutral">{{ b.type === 'DEMO' ? 'Demo' : 'Actual' }}</span>
+            <span [class]="'badge ' + badge(b.status)">{{ label(b.status) }}</span>
+            <a
+              class="btn btn--ghost"
+              [routerLink]="['/student/slots', b.slotId]"
+              [attr.aria-label]="'View slot for ' + b.subjectName"
+              >View slot</a
+            >
+            @if (canCancel(b) && cancelling() !== b.id) {
+              <button
+                type="button"
+                class="btn btn--danger"
+                [attr.aria-label]="'Cancel booking for ' + b.subjectName"
+                (click)="askCancel(b.id)"
+              >
+                Cancel
+              </button>
+            }
+          </div>
+          @if (cancelling() === b.id) {
+            <div class="row__full">
+              <div class="confirm" role="group" aria-label="Confirm cancellation">
+                <span>Cancel your {{ b.subjectName }} session?</span>
+                <button type="button" class="btn btn--danger" [disabled]="!backendReady()">
+                  Yes, cancel booking
+                </button>
+                <button type="button" class="btn btn--ghost" (click)="keep()">Keep booking</button>
+              </div>
+              <app-pending-backend
+                title="Cancelling is not available yet"
+                message="Your booking stays as it is. Cancellation needs backend support first."
+                endpoint="POST /api/bookings/{id}/cancel (proposed; not in any controller)"
+              />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</main>

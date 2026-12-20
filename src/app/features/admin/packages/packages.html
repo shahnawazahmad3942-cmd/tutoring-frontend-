@@ -1,0 +1,164 @@
+<main class="page">
+  <app-page-header title="Credit packages" subtitle="Manage the packages students can purchase.">
+    <button type="button" class="btn btn--primary" (click)="openCreate()">New package</button>
+  </app-page-header>
+
+  @if (formOpen()) {
+    <form class="panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ editingId() === null ? 'New package' : 'Edit package' }}</h2>
+      <div class="field">
+        <label for="name">Name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid"
+        />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field__error">
+            {{
+              form.controls.name.errors?.['maxlength']
+                ? 'Name must be 255 characters or fewer.'
+                : 'Name is required.'
+            }}
+          </span>
+        }
+      </div>
+      <div class="field">
+        <label for="description">Description (optional)</label>
+        <textarea
+          id="description"
+          rows="3"
+          formControlName="description"
+          [attr.aria-invalid]="form.controls.description.invalid"
+        ></textarea>
+        @if (form.controls.description.invalid) {
+          <span class="field__error">Description must be 1000 characters or fewer.</span>
+        }
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="price">Price (INR)</label>
+          <input
+            id="price"
+            type="number"
+            step="0.01"
+            min="0.01"
+            formControlName="price"
+            [attr.aria-invalid]="form.controls.price.touched && form.controls.price.invalid"
+          />
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            <span class="field__error">
+              @if (form.controls.price.errors?.['decimals']) {
+                Price can have at most 2 decimal places.
+              } @else if (form.controls.price.errors?.['max']) {
+                Price can have at most 8 digits before the decimal point.
+              } @else {
+                Price must be at least 0.01.
+              }
+            </span>
+          }
+        </div>
+        <div class="field">
+          <label for="credits">Credits</label>
+          <input
+            id="credits"
+            type="number"
+            step="1"
+            min="1"
+            formControlName="credits"
+            [attr.aria-invalid]="form.controls.credits.touched && form.controls.credits.invalid"
+          />
+          @if (form.controls.credits.touched && form.controls.credits.invalid) {
+            <span class="field__error">Credits must be a whole number, at least 1.</span>
+          }
+        </div>
+      </div>
+      @if (formError(); as msg) {
+        <p class="form-error" role="alert">{{ msg }}</p>
+      }
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : 'Save package' }}
+        </button>
+        <button type="button" class="btn btn--ghost" [disabled]="saving()" (click)="closeForm()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (actionError(); as msg) {
+    <p class="form-error" role="alert">{{ msg }}</p>
+  }
+
+  @if (loadError(); as msg) {
+    <app-error-state title="Could not load packages" [message]="msg" (retry)="load()" />
+  } @else if (packages() === null) {
+    <app-loading-state label="Loading packages" />
+  } @else if (packages()!.length === 0) {
+    <app-empty-state
+      icon="🎟"
+      title="No packages yet"
+      message="Create a package so students can buy credits."
+      actionLabel="New package"
+      (action)="openCreate()"
+    />
+  } @else {
+    <ul class="rows">
+      @for (p of packages(); track p.id) {
+        <li class="row" [class.row--off]="!p.active">
+          <div class="row__main">
+            <span class="row__title">
+              {{ p.name }}
+              <span
+                class="badge"
+                [class.badge--success]="p.active"
+                [class.badge--neutral]="!p.active"
+              >
+                {{ p.active ? 'Active' : 'Inactive' }}
+              </span>
+            </span>
+            <span class="muted">{{ p.credits }} credits · {{ p.price | currency: 'INR' }}</span>
+            @if (p.description) {
+              <span class="muted">{{ p.description }}</span>
+            }
+          </div>
+          <div class="row__actions">
+            @if (confirmingId() === p.id) {
+              <span class="confirm" role="alert">
+                Deactivate {{ p.name }}?
+                <button type="button" class="btn btn--danger" (click)="deactivate(p.id)">
+                  Yes, deactivate
+                </button>
+                <button type="button" class="btn btn--ghost" (click)="cancelDeactivate()">
+                  Keep
+                </button>
+              </span>
+            } @else {
+              <button
+                type="button"
+                class="btn btn--ghost"
+                [attr.aria-label]="'Edit ' + p.name"
+                (click)="openEdit(p)"
+              >
+                Edit
+              </button>
+              @if (p.active) {
+                <button
+                  type="button"
+                  class="btn btn--danger"
+                  [attr.aria-label]="'Deactivate ' + p.name"
+                  (click)="askDeactivate(p.id)"
+                >
+                  Deactivate
+                </button>
+              }
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+</main>

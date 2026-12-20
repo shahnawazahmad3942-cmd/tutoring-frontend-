@@ -1,0 +1,45 @@
+<main class="page">
+  <app-page-header title="Bookings" subtitle="Mark a finished session's booking as completed." />
+
+  <p class="note">
+    Listing every student's booking is not possible yet: the backend has no admin endpoint for it
+    (<code>GET /api/bookings</code> returns only the signed-in user's own bookings). Until one is
+    added, enter a booking ID to complete it.
+  </p>
+
+  <form class="panel" [formGroup]="form" (ngSubmit)="complete()" novalidate>
+    <h2>Mark booking complete</h2>
+    <div class="field">
+      <label for="bookingId">Booking ID</label>
+      <input
+        id="bookingId"
+        type="number"
+        min="1"
+        step="1"
+        formControlName="id"
+        [attr.aria-invalid]="form.controls.id.touched && form.controls.id.invalid"
+      />
+      @if (form.controls.id.touched && form.controls.id.invalid) {
+        <span class="field__error">Enter a booking ID (a positive number).</span>
+      }
+    </div>
+    <p class="muted">Only a confirmed booking whose session has already ended can be completed.</p>
+    @if (error(); as msg) {
+      <p class="form-error" role="alert">{{ msg }}</p>
+    }
+    @if (result(); as b) {
+      <div class="success" role="status">
+        <strong>Booking #{{ b.id }} completed.</strong>
+        {{ b.subjectName }}, {{ b.startTime | date: 'EEE, d MMM y, h:mm a' }}
+        <span class="badge" [class]="badge(b.status)">{{ b.status }}</span>
+      </div>
+    }
+    <div class="actions">
+      <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+        {{ submitting() ? 'Completing…' : 'Mark complete' }}
+      </button>
+    </div>
+  </form>
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+  <p><a class="link" routerLink="/admin/all-bookings">View all bookings</a></p>
+</main>

@@ -1,0 +1,24 @@
+<main class="page">
+  <app-page-header title="Subjects" subtitle="Pick a subject to see details and find open slots." />
+  @if (loading()) {
+    <app-loading-state label="Loading subjects" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load subjects" [message]="msg" (retry)="load()" />
+  } @else if (items().length === 0) {
+    <app-empty-state icon="📚" title="No subjects yet" message="Check back soon." />
+  } @else {
+    <ul class="cards">
+      @for (s of items(); track s.id) {
+        <li>
+          <a class="card" [routerLink]="['/student/subjects', s.id]">
+            <h2>{{ s.name }}</h2>
+            @if (s.description) {
+              <p class="muted">{{ s.description }}</p>
+            }
+            <span class="link">View subject →</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</main>

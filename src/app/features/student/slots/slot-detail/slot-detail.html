@@ -1,0 +1,85 @@
+<main class="page">
+  <a class="back" routerLink="/student/slots">← Find a slot</a>
+  @if (loading()) {
+    <app-loading-state label="Loading slot" />
+  } @else if (notFound()) {
+    <div class="state" role="alert">
+      <h2 class="state__title">Slot not found</h2>
+      <p class="state__text">It may have been removed, or the link is wrong.</p>
+      <a class="btn btn--ghost" routerLink="/student/slots">Back to the slot finder</a>
+    </div>
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load slot" [message]="msg" (retry)="load()" />
+  } @else if (slot(); as s) {
+    <div class="stack">
+      <app-page-header [title]="s.subjectName" subtitle="Slot details" />
+      <section class="panel" aria-label="Slot details">
+        <dl class="detail">
+          <div class="detail__item">
+            <dt>Subject</dt>
+            <dd>
+              <a class="link" [routerLink]="['/student/subjects', s.subjectId]">{{
+                s.subjectName
+              }}</a>
+            </dd>
+          </div>
+          <div class="detail__item">
+            <dt>Starts</dt>
+            <dd>{{ s.startTime | date: 'EEE, d MMM y, h:mm a' }}</dd>
+          </div>
+          <div class="detail__item">
+            <dt>Ends</dt>
+            <dd>{{ s.endTime | date: 'EEE, d MMM y, h:mm a' }}</dd>
+          </div>
+          <div class="detail__item">
+            <dt>Duration</dt>
+            <dd>{{ duration(s) }}</dd>
+          </div>
+          <div class="detail__item">
+            <dt>Status</dt>
+            <dd>
+              <span [class]="'badge ' + badge(s.status)">{{ label(s.status) }}</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      @if (confirmation(); as c) {
+        <div class="success" role="status">
+          <strong>Booked!</strong> {{ c.subjectName }} on
+          {{ c.startTime | date: 'EEE, d MMM, h:mm a' }} ({{
+            c.type === 'DEMO' ? 'demo, no credit used' : 'actual, 1 credit'
+          }}).
+          <a class="link" routerLink="/student/bookings">View my bookings</a>
+        </div>
+      } @else {
+        @if (bookError(); as msg) {
+          <p class="form-error" role="alert">
+            {{ msg }}
+            @if (msg.includes('credits')) {
+              <a class="link" routerLink="/student/credits">Check credits</a>
+            }
+          </p>
+        }
+        @if (s.status === 'AVAILABLE') {
+          <app-booking-panel
+            [slot]="s"
+            [dismissible]="false"
+            (booked)="onBooked($event)"
+            (failed)="onFailed($event)"
+          />
+        } @else {
+          <p class="note note--warning">
+            This slot is {{ label(s.status).toLowerCase() }} and cannot be booked.
+            <a
+              class="link"
+              [routerLink]="['/student/slots']"
+              [queryParams]="{ subjectId: s.subjectId }"
+              >Find another slot for {{ s.subjectName }}</a
+            >
+          </p>
+        }
+      }
+    </div>
+  }
+</main>

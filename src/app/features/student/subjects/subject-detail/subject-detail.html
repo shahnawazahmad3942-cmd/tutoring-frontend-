@@ -1,0 +1,47 @@
+<main class="page">
+  <a class="back" routerLink="/student/subjects">← All subjects</a>
+  @if (loading()) {
+    <app-loading-state label="Loading subject" />
+  } @else if (notFound()) {
+    <div class="state" role="alert">
+      <h2 class="state__title">Subject not found</h2>
+      <p class="state__text">It may have been removed, or the link is wrong.</p>
+      <a class="btn btn--ghost" routerLink="/student/subjects">Browse subjects</a>
+    </div>
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load subject" [message]="msg" (retry)="load()" />
+  } @else if (subject(); as s) {
+    <div class="stack">
+      <app-page-header [title]="s.name" subtitle="Subject details" />
+      <section class="panel" aria-label="About this subject">
+        <p>{{ s.description || 'No description has been added for this subject yet.' }}</p>
+        <dl class="detail">
+          <div class="detail__item">
+            <dt>Status</dt>
+            <dd>
+              <span
+                class="badge"
+                [class.badge--success]="s.active"
+                [class.badge--neutral]="!s.active"
+              >
+                {{ s.active ? 'Active' : 'Inactive' }}
+              </span>
+            </dd>
+          </div>
+        </dl>
+        @if (s.active) {
+          <a
+            class="btn btn--primary cta"
+            routerLink="/student/slots"
+            [queryParams]="{ subjectId: s.id }"
+            >Find slots for {{ s.name }}</a
+          >
+        } @else {
+          <p class="note note--warning">
+            This subject is not currently open, so there are no slots to book.
+          </p>
+        }
+      </section>
+    </div>
+  }
+</main>

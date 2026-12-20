@@ -1,0 +1,126 @@
+/* Home page styles; the hero holds the single gradient on this screen. */
+.hero {
+  background: var(--grad-primary);
+  padding: var(--space-4) var(--space-4) var(--space-8);
+}
+.hero__nav,
+.hero__body,
+.section {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+.hero__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.hero__nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.hero__brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.hero__body {
+  padding: var(--space-8) 0;
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.hero h1 {
+  font-size: clamp(1.9rem, 6vw, 3.25rem);
+  line-height: 1.15;
+  max-width: 18ch;
+}
+.hero p {
+  max-width: 52ch;
+  font-size: 1.1rem;
+}
+.hero__cta,
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.hero .btn:focus-visible {
+  outline-color: var(--text-primary);
+}
+.btn--solid,
+.btn--light {
+  background: var(--text-primary);
+  color: var(--bg-base);
+}
+.btn--solid:hover:not(:disabled),
+.btn--light:hover:not(:disabled) {
+  background: var(--text-secondary);
+}
+.btn--outline {
+  background: transparent;
+  border-color: var(--text-primary);
+}
+.btn--outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+.btn--accent {
+  background: var(--indigo);
+}
+.btn--accent:hover:not(:disabled) {
+  background: var(--persian-blue);
+}
+.section {
+  padding: var(--space-8) var(--space-4);
+  display: grid;
+  gap: var(--space-6);
+}
+.section h2 {
+  font-size: 1.6rem;
+}
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  transition:
+    background-color 150ms ease,
+    transform 200ms ease;
+}
+.card:hover {
+  background: var(--bg-hover);
+  transform: translateY(-2px);
+}
+.card p {
+  color: var(--text-secondary);
+}
+.card__num {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--indigo);
+  font-weight: 700;
+}
+.section--cta {
+  text-align: center;
+  justify-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:hover {
+    transform: none;
+  }
+}

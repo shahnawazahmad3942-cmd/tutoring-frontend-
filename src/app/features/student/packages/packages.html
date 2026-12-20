@@ -1,0 +1,30 @@
+<main class="page">
+  <app-page-header
+    title="Credit packages"
+    subtitle="Credits are spent on actual bookings: 1 credit each."
+  />
+  <p class="note">Purchasing is coming soon. Open a package to see its details.</p>
+  @if (loading()) {
+    <app-loading-state label="Loading packages" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load packages" [message]="msg" (retry)="load()" />
+  } @else if (items().length === 0) {
+    <app-empty-state icon="🎟" title="No packages available" message="Check back soon." />
+  } @else {
+    <ul class="cards">
+      @for (p of items(); track p.id) {
+        <li>
+          <a class="card" [routerLink]="['/student/packages', p.id]">
+            <h2>{{ p.name }}</h2>
+            @if (p.description) {
+              <p class="muted">{{ p.description }}</p>
+            }
+            <p class="big">{{ p.credits }} credits</p>
+            <p class="muted">{{ p.price | currency: 'INR' }}</p>
+            <span class="link">View package →</span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</main>

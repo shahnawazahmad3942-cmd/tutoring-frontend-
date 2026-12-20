@@ -1,1 +1,555 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global design tokens, base reset and shared patterns (buttons, form fields, auth card). */
+
+:root {
+  /* surfaces */
+  --bg-base: #0a0a0f;
+  --bg-surface: #13131a;
+  --bg-elevated: #1c1c26;
+  --bg-hover: #23232f;
+  --border: #2a2a38;
+  --border-strong: #3a3a4d;
+
+  /* text */
+  --text-primary: #f2f2f7;
+  --text-secondary: #a1a1b5;
+  --text-muted: #6e6e85;
+
+  /* accents */
+  --persian-blue: #1c39bb;
+  --blue: #3b82f6;
+  --violet: #7c3aed;
+  --purple: #a855f7;
+  --indigo: #4f46e5;
+
+  /* brand gradient: primary CTA, active nav, hero only */
+  --grad-primary: linear-gradient(135deg, #1c39bb 0%, #7c3aed 100%);
+  --grad-accent: linear-gradient(135deg, #4f46e5 0%, #a855f7 100%);
+
+  /* glow / focus */
+  --glow-violet: 0 0 0 3px rgba(124, 58, 237, 0.35);
+  --glow-blue: 0 0 0 3px rgba(59, 130, 246, 0.35);
+
+  /* semantic */
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #38bdf8;
+
+  /* scale */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--text-primary);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+.btn:focus-visible {
+  box-shadow: var(--glow-violet);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn--primary {
+  background: var(--grad-primary);
+}
+.btn--ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.btn--block {
+  width: 100%;
+}
+
+/* ---------- auth card + form fields ---------- */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-8) var(--space-6);
+  display: grid;
+  gap: var(--space-6);
+}
+.auth-card__sub,
+.auth-card__alt {
+  color: var(--text-secondary);
+}
+.auth-card__alt {
+  text-align: center;
+}
+.auth-form {
+  display: grid;
+  gap: var(--space-4);
+}
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+.field label {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.field input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  transition:
+    border-color 150ms ease,
+    box-shadow 200ms ease;
+}
+.field input::placeholder {
+  color: var(--text-muted);
+}
+.field input:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.field input:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: var(--glow-violet);
+}
+.field input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field__error {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+.form-error {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+/* ---------- page layout + shared states (loading / empty / error / page header) ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  display: grid;
+  gap: var(--space-6);
+}
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.page-header__sub {
+  color: var(--text-secondary);
+}
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.state__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  font-size: 1.4rem;
+  color: var(--text-secondary);
+}
+.state__text {
+  color: var(--text-secondary);
+}
+.state--error {
+  border-color: var(--danger);
+}
+.state--error .state__icon {
+  color: var(--danger);
+}
+.skeleton {
+  width: 100%;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- shared patterns promoted from student/admin (use these; do not redefine per page) ---------- */
+.muted {
+  color: var(--text-secondary);
+  margin: 0;
+}
+.link {
+  color: var(--blue);
+  font-weight: 600;
+}
+.actions,
+.row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* cards: <ul class="cards"><li><a class="card">…</a></li></ul>; a.card is interactive */
+.cards {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition:
+    background-color 150ms ease,
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+.card h2,
+.card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+a.card:hover {
+  background: var(--bg-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+a.card:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-violet);
+}
+.big {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--success);
+}
+.in {
+  color: var(--success);
+}
+.out {
+  color: var(--danger);
+}
+
+/* list rows: <ul class="rows"><li class="row"><div class="row__main"><span class="row__title"></span>…</div>…</li></ul> */
+.rows {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.row {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.row--off {
+  opacity: 0.75;
+}
+.row__main {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.row__title {
+  font-weight: 600;
+}
+
+/* badges: .badge + .badge--success|info|warning|danger|neutral (colour text on dark, border = currentColor) */
+.badge {
+  display: inline-block;
+  padding: 2px var(--space-3);
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.badge--success {
+  color: var(--success);
+}
+.badge--info {
+  color: var(--info);
+}
+.badge--warning {
+  color: var(--warning);
+}
+.badge--danger {
+  color: var(--danger);
+}
+.badge--neutral {
+  color: var(--text-secondary);
+}
+
+/* notes / banners: .note (neutral) and .note--warning; .success is a confirmation banner */
+.note {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-4);
+}
+.note--warning {
+  border-color: var(--warning);
+  color: var(--text-primary);
+}
+.success {
+  border: 1px solid var(--success);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* panels, form grids, inline confirm */
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+.panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: end;
+}
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.btn--danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn--danger:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+/* detail layout: <dl class="detail"><div class="detail__item"><dt>Label</dt><dd>Value</dd></div></dl> */
+.detail {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.detail__item {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.detail dt {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* select / textarea fields (inside .field), same look as inputs; .field__hint is helper text */
+.field select,
+.field textarea {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font: inherit;
+  transition:
+    border-color 150ms ease,
+    box-shadow 200ms ease;
+}
+.field textarea {
+  resize: vertical;
+}
+.field select:hover,
+.field textarea:hover {
+  background: var(--bg-hover);
+}
+.field select:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: var(--glow-violet);
+}
+.field select[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field__hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  a.card:hover {
+    transform: none;
+  }
+}

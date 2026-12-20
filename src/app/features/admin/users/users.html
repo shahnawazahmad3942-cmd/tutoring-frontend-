@@ -1,0 +1,132 @@
+<main class="page">
+  <app-page-header title="Users" subtitle="Manage student and admin accounts.">
+    <button
+      type="button"
+      class="btn btn--primary"
+      [attr.aria-expanded]="inviteOpen()"
+      aria-controls="invite-panel"
+      (click)="toggleInvite()"
+    >
+      Invite / create user
+    </button>
+  </app-page-header>
+
+  @if (inviteOpen()) {
+    <form
+      id="invite-panel"
+      class="panel"
+      [formGroup]="invite"
+      (ngSubmit)="submitInvite()"
+      novalidate
+    >
+      <h2>Invite or create a user</h2>
+      <div class="field">
+        <label for="u-name">Name</label>
+        <input
+          id="u-name"
+          type="text"
+          formControlName="name"
+          [attr.aria-invalid]="invite.controls.name.touched && invite.controls.name.invalid"
+        />
+        @if (invite.controls.name.touched && invite.controls.name.invalid) {
+          <span class="field__error">Name is required (255 characters or fewer).</span>
+        }
+      </div>
+      <div class="field">
+        <label for="u-email">Email</label>
+        <input
+          id="u-email"
+          type="email"
+          formControlName="email"
+          [attr.aria-invalid]="invite.controls.email.touched && invite.controls.email.invalid"
+        />
+        @if (invite.controls.email.touched && invite.controls.email.invalid) {
+          <span class="field__error">Enter a valid email address.</span>
+        }
+      </div>
+      <div class="field">
+        <label for="u-role">Role</label>
+        <select id="u-role" formControlName="role">
+          @for (r of roles; track r) {
+            <option [value]="r">{{ r }}</option>
+          }
+        </select>
+      </div>
+      <app-pending-backend
+        title="Creating users is not available yet"
+        message="The server has no endpoint to create or invite users."
+        endpoint="POST /api/admin/users (proposed; not in any controller)"
+      />
+      <div class="actions">
+        <button type="submit" class="btn btn--primary" [disabled]="!backendReady()">
+          Send invite
+        </button>
+        <button type="button" class="btn btn--ghost" (click)="toggleInvite()">Cancel</button>
+      </div>
+    </form>
+  }
+
+  <form class="grid grid--filters" [formGroup]="filters" aria-label="User filters" novalidate>
+    <div class="field">
+      <label for="u-search">Search name or email</label>
+      <input id="u-search" type="search" formControlName="search" />
+    </div>
+    <div class="field">
+      <label for="u-role-filter">Role</label>
+      <select id="u-role-filter" formControlName="role">
+        <option value="">All roles</option>
+        @for (r of roles; track r) {
+          <option [value]="r">{{ r }}</option>
+        }
+      </select>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn--primary" [disabled]="!backendReady()">Search</button>
+      <button type="button" class="btn btn--ghost" (click)="reset()">Reset</button>
+    </div>
+  </form>
+
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Users table, scrollable">
+    <table class="table">
+      <caption class="visually-hidden">
+        Users
+      </caption>
+      <thead>
+        <tr>
+          @for (c of columns; track c) {
+            <th scope="col">{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td [attr.colspan]="columns.length">
+            <app-pending-backend
+              title="User list is not available yet"
+              message="The server has no user management endpoints, so accounts cannot be listed."
+              endpoint="GET /api/admin/users?role=&q=&page=&size= (proposed; not in any controller)"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section">Actions on each user</h2>
+  <ul class="rows">
+    @for (a of rowActions; track a.label) {
+      <li class="row">
+        <div class="row__main">
+          <span class="row__title">{{ a.label }}</span>
+          <span class="muted"
+            ><code>{{ a.endpoint }}</code> (proposed; not in any controller)</span
+          >
+        </div>
+        <button type="button" class="btn btn--ghost" [disabled]="!backendReady()">
+          {{ a.label }}
+        </button>
+      </li>
+    }
+  </ul>
+  <p><a class="link" routerLink="/admin">Back to dashboard</a></p>
+</main>

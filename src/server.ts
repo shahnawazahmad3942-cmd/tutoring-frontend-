@@ -1,3 +1,4 @@
+// Express server that serves the SSR app and static browser assets.
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,

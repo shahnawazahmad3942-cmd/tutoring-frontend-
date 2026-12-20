@@ -1,0 +1,45 @@
+<main class="page">
+  <app-page-header title="Admin dashboard" subtitle="Catalogue overview and shortcuts." />
+  @if (loading()) {
+    <app-loading-state label="Loading the dashboard" [lines]="4" />
+  } @else if (error(); as msg) {
+    <app-error-state title="Could not load the dashboard" [message]="msg" (retry)="load()" />
+  } @else {
+    @if (isEmpty()) {
+      <p class="note" data-testid="empty">
+        Nothing is set up yet. Start by creating a subject, then add slots and credit packages.
+      </p>
+    }
+    <div class="cards dash">
+      <section class="card" aria-label="Subjects">
+        <span class="muted">Subjects</span>
+        <p class="big" data-testid="subjects">{{ subjects().active }} active</p>
+        <p class="muted">{{ subjects().total }} in total</p>
+        <a class="link" routerLink="/admin/subjects">Manage subjects</a>
+      </section>
+      <section class="card" aria-label="Credit packages">
+        <span class="muted">Credit packages</span>
+        <p class="big" data-testid="packages">{{ packages().active }} active</p>
+        <p class="muted">{{ packages().total }} in total</p>
+        <a class="link" routerLink="/admin/packages">Manage packages</a>
+      </section>
+    </div>
+
+    <h2 class="section">Quick actions</h2>
+    <div class="actions quick">
+      <a class="btn btn--primary" routerLink="/admin/subjects">Subjects</a>
+      <a class="btn btn--ghost" routerLink="/admin/slots">Slots</a>
+      <a class="btn btn--ghost" routerLink="/admin/packages">Packages</a>
+      <a class="btn btn--ghost" routerLink="/admin/all-bookings">All bookings</a>
+      <a class="btn btn--ghost" routerLink="/admin/bookings">Complete a booking</a>
+      <a class="btn btn--ghost" routerLink="/admin/users">Users</a>
+    </div>
+
+    <h2 class="section">Activity and revenue</h2>
+    <app-pending-backend
+      title="Platform statistics are not available yet"
+      message="Revenue, booking counts, active students and upcoming sessions need an admin statistics endpoint."
+      endpoint="GET /api/admin/stats (proposed; not in any controller)"
+    />
+  }
+</main>
